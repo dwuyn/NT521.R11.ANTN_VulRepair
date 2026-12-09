@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cwe787-off-by-one-loop",
+    "cwe_id": "CWE-787",
+    "code": "void copy_n ( char * dst , const char * src , int n ) { int i ; for ( i = 0 ; i <= n ; i ++ ) { <S2SV_StartBug> dst [ i ] = src [ i ] ; <S2SV_EndBug> } }",
+    "expected": "<S2SV_ModStart> i < n <S2SV_ModEnd>",
+    "note": "Off-by-one: the loop writes dst[n], one past the n valid bytes.",
+    "assessment": "Top-1 thêm guard `if ( i >= n ) break ;` — chặn ghi OOB nhưng bỏ phần copy còn lại; an toàn hơn nhưng không khớp reference."
+  },
+  {
+    "id": "cwe787-unbounded-strcpy",
+    "cwe_id": "CWE-787",
+    "code": "void copy_name ( const char * src ) { char buf [ 16 ] ; <S2SV_StartBug> strcpy ( buf , src ) ; <S2SV_EndBug> }",
+    "expected": "<S2SV_ModStart> strncpy ( buf , src , sizeof ( buf ) - 1 ) <S2SV_ModEnd>",
+    "note": "Unbounded strcpy into a 16-byte stack buffer; the canonical fix bounds the copy.",
+    "assessment": "Top-1 dùng `snprintf ( buf , sizeof ( buf ) , \"%s\" , src )` — bản vá đúng ngữ nghĩa (bounded copy), khác reference `strncpy`; exact match 0."
+  },
+  {
+    "id": "cwe787-last-element",
+    "cwe_id": "CWE-787",
+    "code": "int last ( int * a , int n ) { <S2SV_StartBug> return a [ n ] ; <S2SV_EndBug> }",
+    "expected": "<S2SV_ModStart> return a [ n - 1 ] ; <S2SV_ModEnd>",
+    "note": "Reads one element past an n-element array.",
+    "assessment": "Beam 50: top-1 rơi vào degenerate repetition `<S2SV_StartBug>` — không phải bản vá; sai. (Beam 10 chỉ thêm guard `n < 0` rồi vẫn `a [ n ]`, cũng vẫn OOB.)"
+  },
+  {
+    "id": "cwe416-use-after-free",
+    "cwe_id": "CWE-416",
+    "code": "int read_after_free ( struct node * n ) { int v = n -> value ; free ( n ) ; <S2SV_StartBug> return n -> value ; <S2SV_EndBug> }",
+    "expected": "<S2SV_ModStart> return v ; <S2SV_ModEnd>",
+    "note": "Dereferences n after free; the saved value v is still live.",
+    "assessment": "Top-1 `... return v ...` — đúng ngữ nghĩa (dùng giá trị đã lưu trước khi free), chỉ khác vị trí dấu `;` và tag; exact match 0."
+  },
+  {
+    "id": "cwe416-double-free",
+    "cwe_id": "CWE-416",
+    "code": "void release_node ( struct node * n ) { free ( n ) ; <S2SV_StartBug> free ( n ) ; <S2SV_EndBug> }",
+    "expected": "<S2SV_ModStart> n = NULL ; <S2SV_ModEnd>",
+    "note": "Second free on the same pointer; nulling it after the first free prevents the double free.",
+    "assessment": "Top-1 gọi `get_node`/`rdp_protocol_error` — không liên quan đến double free; sai."
+  }
+]

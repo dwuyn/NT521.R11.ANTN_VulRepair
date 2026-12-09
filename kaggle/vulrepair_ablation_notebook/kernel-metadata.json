@@ -1,0 +1,15 @@
+{
+  "id": "tdwuyn/vulrepair-ck57-ablation-nb",
+  "title": "VulRepair CK57 ablation notebook",
+  "code_file": "ablation.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["tdwuyn/vulrepair-ck57-ablation-ckpts"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

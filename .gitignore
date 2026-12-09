@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+
+# ML artifacts
+saved_models/
+checkpoints/
+runs/
+data/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.log
+
+# Kaggle CLI output
+kaggle-output/
+
+# Local offline eval workspace (venv, checkpoint, shards)
+.eval/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Agent tooling (theo repo NT204.R11.ANTN_GTAE-IDS_Nhom8)
+skills-lock.json
+.claude/
+.agents/
+
+# Upstream clone/working dirs
+upstream/
