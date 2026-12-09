@@ -1,7 +1,7 @@
 # Kết quả tái hiện — VulRepair (M1)
 
 > Tái hiện thí nghiệm của đồ án **NT521.R11.ANTN — CK57 VulRepair** (ESEC/FSE '22) bằng Kaggle CLI trên GPU Tesla T4 ×2.
-> Số liệu dưới đây được kiểm chứng tự động bởi `eval/verify_results.py` — xem [`results/VERIFICATION.md`](results/VERIFICATION.md) (44/44 check PASS).
+> Số liệu dưới đây được kiểm chứng tự động bởi `eval/verify_results.py` — xem [`results/VERIFICATION.md`](results/VERIFICATION.md) (45/45 check PASS).
 
 ## 1. Môi trường thực thi
 
@@ -15,6 +15,7 @@
 | Datasets / HuggingFace Hub | `2.0.0` / `0.8.1` |
 | Checkpoint | `MickyMike/VulRepair` (CodeT5-base 220M fine-tuned) |
 | Test split | `MickyMike/cvefixes_bigvul` (`test.csv`, 1.706 cặp hàm C) |
+| Upstream code | `awsm-research/VulRepair` @ `dd5fc24` (2025-05-13, HEAD tại thời điểm chạy) |
 | Tham số decode | `encoder_block_size=512`, `decoder_block_size=256`, `eval_batch_size=1`, `seed=42` |
 
 ## 2. Thí nghiệm chính — Perfect Prediction (Beam 50, RQ1)
@@ -80,18 +81,35 @@
 | CWE-399 | 60 | 27 (45,0%) | 35 (58,3%) | 35 (58,3%) | 37 (61,7%) | 37 (61,7%) | 0 |
 | CWE-190 | 59 | 26 (44,1%) | 29 (49,2%) | 29 (49,2%) | 31 (52,5%) | 31 (52,5%) | 0 |
 | CWE-416 | 55 | 18 (32,7%) | 29 (52,7%) | 28 (50,9%) | 29 (52,7%) | 29 (52,7%) | 0 |
-| CWE-362 | 54 | 15 (27,8%) | 19 (35,2%) | 20 (37,0%) | 23 (42,6%) | 23 (42,6%) | 0 |
-| CWE-787 | 53 | 12 (22,6%) | 16 (30,2%) | 16 (30,2%) | 16 (30,2%) | 16 (30,2%) | 0 |
-| CWE-189 | 44 | 16 (36,4%) | 22 (50,0%) | 23 (52,3%) | 23 (52,3%) | 23 (52,3%) | 0 |
-| CWE-284 | 33 | 9 (27,3%) | 15 (45,5%) | 15 (45,5%) | 15 (45,5%) | 15 (45,5%) | 0 |
-| CWE-400 | 32 | 9 (28,1%) | 13 (40,6%) | 14 (43,8%) | 15 (46,9%) | 14 (43,8%) | +1 |
+| CWE-362 | 54 | 18 (33,3%) | 23 (42,6%) | 23 (42,6%) | 23 (42,6%) | 23 (42,6%) | 0 |
+| CWE-787 | 53 | 9 (17,0%) | 12 (22,6%) | 12 (22,6%) | 16 (30,2%) | 16 (30,2%) | 0 |
+| CWE-189 | 44 | 16 (36,4%) | 23 (52,3%) | 23 (52,3%) | 23 (52,3%) | 23 (52,3%) | 0 |
+| CWE-284 | 33 | 8 (24,2%) | 13 (39,4%) | 13 (39,4%) | 15 (45,5%) | 15 (45,5%) | 0 |
+| CWE-400 | 32 | 9 (28,1%) | 13 (40,6%) | 15 (46,9%) | 15 (46,9%) | 14 (43,8%) | +1 |
+
+### 4.3. %PP theo độ dài hàm / độ dài bản vá (Discussion 6.2, self-run)
+
+`.eval/venv39/bin/python eval/length_analysis.py` đếm token BPE (tokenizer `MickyMike/VulRepair`) của `source`/`target` và chia predictions beam 50 theo khoảng của Table 3 paper → [`results/length_analysis.md`](results/length_analysis.md).
+
+| Độ dài hàm (#token) | 0–100 | 101–200 | 201–300 | 301–400 | 401–500 | 500+ |
+|---|---:|---:|---:|---:|---:|---:|
+| n | 116 | 269 | 207 | 184 | 151 | 779 |
+| %PP nhóm | 64,7% | 58,7% | 51,7% | 54,9% | 49,7% | **29,5%** |
+
+| Độ dài bản vá (#token) | 0–10 | 11–20 | 21–30 | 31–40 | 41–50 | 50+ |
+|---|---:|---:|---:|---:|---:|---:|
+| n | 82 | 363 | 269 | 160 | 116 | 716 |
+| %PP nhóm | 67,1% | 54,0% | 57,6% | 50,0% | 52,6% | **27,8%** |
+
+- **767/1.706 hàm (45%) dài hơn cửa sổ encoder 512 token** và bị cắt: %PP **29,2%** so với **55,6%** ở hàm vừa cửa sổ.
+- Cùng xu hướng với paper (hàng repair 0–10 token: 77/64/75/76/67/**32%**); paper chỉ báo cáo từng ô function × repair nên không so từng số.
 
 ## 5. Artifacts xuất ra trong repo
 
 - [`docs/results/results_beam50.md`](results/results_beam50.md), [`docs/results/results_beam10.md`](results/results_beam10.md), [`docs/results/results_beam5.md`](results/results_beam5.md), [`docs/results/results_beam1.md`](results/results_beam1.md) — báo cáo tóm tắt từng cấu hình beam.
 - `docs/results/vulrepair_predictions_beam{1,5,10,50}.csv` — toàn bộ 1.706 dự đoán kèm `cwe_id`, `cve_id`, `source`, `target`.
-- [`docs/results/VERIFICATION.md`](results/VERIFICATION.md) — kết quả 44 check bất biến (rows, hits, CWE table, row 288, duplication).
-- [`docs/results/case_study.md`](results/case_study.md) + `case_study_raw.json` — PA-1: 5 hàm toy CWE-787/CWE-416, top-10 ứng viên.
+- [`docs/results/VERIFICATION.md`](results/VERIFICATION.md) — kết quả 45 check bất biến (rows, hits, CWE table, bảng Top-15 §4.2, row 288, duplication).
+- [`docs/results/case_study.md`](results/case_study.md) + `case_study_raw.json` — PA-1: 5 hàm toy CWE-787/CWE-416; báo cáo hiện top-5 ứng viên mỗi hàm, JSON lưu top-10.
 - [`kaggle/vulrepair_eval.py`](../kaggle/vulrepair_eval.py) — kernel chạy trên Kaggle T4 ×2.
 - [`run_eval.sh`](../run_eval.sh) + [`eval/local_eval.py`](../eval/local_eval.py) — chạy offline trên máy local, chia shard và resume.
 - [`eval/merge_results.py`](../eval/merge_results.py) — script gộp shard và đối chiếu với raw predictions của bài báo.
@@ -102,13 +120,14 @@
 
 ### 6.1. Kiểm chứng tự động
 
-`python eval/verify_results.py --out docs/results/VERIFICATION.md` kiểm tra 44 bất biến, tất cả **PASS**:
+`python eval/verify_results.py --out docs/results/VERIFICATION.md` kiểm tra 45 bất biến, tất cả **PASS**:
 
 - 1.706 dòng liên tục `row = 0..1705`, không trùng, không cột index thừa.
 - Hit count từng beam: **512 / 691 / 716 / 746**.
 - Bảng CWE trong `results_beam*.md` khớp từng dòng với CSV.
+- Bảng Top-15 CWE theo beam (§4.2 file này) khớp CSV từng beam, cả số hit lẫn phần trăm.
 - Row 288 đúng `CWE-400`, `CVE-2011-2918`, `hit=1`.
-- 8 dòng target chỉ chứa whitespace (`285, 715, 980, 1013, 1202, 1235, 1506, 1680`) được upstream coi là khớp với dự đoán rỗng — paper cũng ghi nhận `correctly_predicted=1` cho các dòng này.
+- 9 dòng target chỉ chứa whitespace: 8 dòng (`285, 715, 980, 1013, 1202, 1235, 1506, 1680`) có dự đoán rỗng và được upstream tính đúng — paper cũng ghi `correctly_predicted=1`; dòng 934 có dự đoán không rỗng và bằng 0 ở cả nhóm lẫn paper.
 - Test split có **91 nhóm `(source, target)` trùng = 182 dòng (10,7%)**; nhãn và dự đoán nhất quán trong từng nhóm.
 
 ### 6.2. Tái lập offline trên máy local
@@ -130,8 +149,9 @@ Cả hai file đều có 1.706 dòng nhưng **chỉ 516 CVE trùng nhau**; repo 
 
 ### 6.4. Data duplication và edge case
 
-- Duplication: 91 nhóm / 182 dòng (10,7%) — cùng `(source, target)` xuất hiện nhiều lần trong test set. Đây là caveat leakage đã nêu ở `NT521-RESEARCH.md` A4; dedup làm exact match giảm mạnh (Yadav & Wilson, ACSAC 2024).
-- 8 dòng target whitespace: upstream `clean_tokens` biến cả target và beam khớp thành chuỗi rỗng, nên được tính đúng. Đây là edge case của metric, không phải lỗi merge.
+- Leakage chính là **train/test overlap**: 797/1.706 cặp test (46,7%) trùng HF train; bỏ các dòng này %PP giảm từ 43,73% xuống **25,41%** (§7). Yadav & Wilson (ACSAC 2024) cũng đo trên trùng lặp train/test (~9–13% với protocol của họ).
+- Duplication nội bộ test: 91 nhóm / 182 dòng (10,7%) cùng `(source, target)`; bỏ phần này %PP lại **tăng** lên 45,08%, nên đây không phải nguồn thổi phồng chính.
+- 9 dòng target whitespace: upstream `clean_tokens` biến target thành chuỗi rỗng; 8 dòng có beam rỗng khớp nên được tính đúng, dòng 934 thì không. Đây là edge case của metric, không phải lỗi merge.
 - Row 288: dòng duy nhất lật nhãn so với paper, do khác thứ tự cộng FP32 giữa Turing và Ampere ở beam 50.
 
 ### 6.5. PA-1 case study beam 50 (Kaggle T4)
@@ -144,7 +164,7 @@ Cả hai file đều có 1.706 dòng nhưng **chỉ 516 CVE trùng nhau**; repo 
 - CWE-787 `return a[n]`: beam 50 rơi vào degenerate repetition `<S2SV_StartBug>`, trong khi beam 10 (local) chỉ thêm guard `n < 0` rồi vẫn `a[n]` → **beam lớn không đơn điệu trên dữ liệu ngoài phân phối**.
 - Double-free: top-1 sinh `get_node`/`rdp_protocol_error` — sai.
 
-Chi tiết top-10 ứng viên: [`results/case_study.md`](results/case_study.md) + `case_study_raw.json` (metadata: Tesla T4, torch 1.10.2+cu113, transformers 4.19.1).
+Chi tiết top-5 ứng viên mỗi hàm: [`results/case_study.md`](results/case_study.md); top-10 đầy đủ trong `case_study_raw.json` (metadata: Tesla T4, torch 1.10.2+cu113, transformers 4.19.1).
 
 Đây là kiểm tra **định tính**: reference fix do nhóm tự viết, input OOD, chỉ 5 mẫu — không dùng 0/5 để suy ra %PP. Control preprocessing (padding động vs `max_length=512`, beam 5, 2 case) cho top-5 giống nhau; 3/4 ví dụ thật trong báo cáo đúng, phù hợp với 43,73% trên test set.
 
@@ -216,7 +236,7 @@ python3 eval/bonus_splits.py --beam 50
 | Smoke test 5 dòng, beam 5 | OK (`smoke_test_ok: true`) |
 | GPU / stack | Tesla T4 ×2, torch 1.10.2+cu113, transformers 4.19.1 |
 
-Checkpoint đã upload thành private dataset `tdwuyn/vulrepair-ck57-trained`; full beam-50 eval trên HF test đang chạy qua `kaggle/vulrepair_train_eval_notebook`.
+Checkpoint đã upload thành private dataset `tdwuyn/vulrepair-ck57-trained`; full beam-50 eval trên HF test đã chạy xong (4 shard `kaggle/vulrepair_eval_shard*`, kết quả bên dưới).
 
 **Top-1 trên HF test (local, GTX 1650, beam 1, đủ 1.706 dòng):**
 
@@ -225,7 +245,7 @@ Checkpoint đã upload thành private dataset `tdwuyn/vulrepair-ck57-trained`; f
 | Paper VulRepair, beam 1 | 513 / 1.706 | 30,07% |
 | **Self-trained M1, beam 1** | **715 / 1.706** | **41,91%** |
 
-Self-trained top-1 cao hơn paper top-1 ~11,9 điểm %, phù hợp với giả thuyết overfit/leakage (best val loss 0,1617 vs author 0,2555).
+Self-trained top-1 cao hơn paper top-1 ~11,8 điểm % (41,91% vs 30,07%), phù hợp với giả thuyết overfit/leakage (best val loss 0,1617 vs author 0,2555).
 
 **Full beam-50:** lần chạy đầu lỗi `size mismatch shared.weight: 32105 vs 32100` vì base config ghi vocab 32.100 trong khi checkpoint có 32.105 (5 S2SV token). Đã sửa `eval_trained.py` set `config.vocab_size=32105` trước khi load. Bản beam-5 local bị OOM ở 1.068/1.706 trên GTX 1650 4 GB (không dùng làm kết quả). Do queue GPU, beam-50 chạy thành 4 shard:
 
@@ -260,12 +280,18 @@ Artifact:
 - `docs/results/trained_M1_beam50_preds.csv` — kèm metadata test để chạy `bonus_splits`.
 - `docs/results/bonus_splits_trained.md` / `.csv` — dedup/CVE/project cho self-trained.
 
-Chạy lại eval (4 shard):
+Chạy lại eval (4 shard) và phân tích leakage:
 
 ```bash
 for i in 0 1 2 3; do kaggle kernels push -p kaggle/vulrepair_eval_shard$i; done
-# tải output rồi merge:
-python3 eval/verify_results.py --out docs/results/VERIFICATION.md
+for i in 0 1 2 3; do
+  kaggle kernels output tdwuyn/vulrepair-ck57-eval-shard$i -p kaggle-output/eval-shard$i
+done
+python3 eval/merge_results.py --preds kaggle-output/eval-shard{0,1,2,3}/preds \
+  --test data/hf/test.csv --beams 50 --out /tmp/trained          # 867/1.706
+python3 eval/bonus_splits.py --beam 50 --preds /tmp/trained/vulrepair_predictions_beam50.csv \
+  --model "self-trained M1 checkpoint (CodeT5-base fine-tuned 30 epochs on HF train, Kaggle T4 x2)" \
+  --out docs/results/bonus_splits_trained.md --csv docs/results/bonus_splits_trained.csv
 ```
 
 ## 9. RQ4 ablation — pipeline

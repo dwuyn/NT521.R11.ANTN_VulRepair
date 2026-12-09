@@ -107,7 +107,7 @@ flowchart LR
 ### Vai trò pretrain (CodeSearchNet) vs finetune
 
 - **Pretrain:** CodeT5 được pretrain với 4 objective (Wang et al., EMNLP 2021): (1) Masked Span Prediction (mask 15% token, span 1–5); (2) Identifier Tagging (đoán token nào là identifier người dùng đặt); (3) Masked Identifier Prediction (mask mọi lần xuất hiện của cùng identifier bằng cùng sentinel → học đặt tên nhất quán); (4) Bimodal Dual Generation (NL→PL và PL→NL).
-- **Finetune:** VulRepair chỉ fine-tune trên 8,482 cặp lỗ hổng; không pretrain thêm. Pretrain là thành phần quan trọng nhất: bỏ pretrain (giữ BPE + T5) làm %PP giảm 44% → 30%, tức 14 điểm % (RQ4); chỉ khi bỏ **cả pretrain lẫn BPE** mới còn 1%. RQ2: PL/NL so với NL-only tăng 38 điểm % (T5) và 30 điểm % (BERT).
+- **Finetune:** VulRepair không pretrain thêm; chỉ fine-tune trên tập train (5.937 dòng, ~70% của 8.482 cặp; 839 dòng validation). Pretrain là thành phần quan trọng nhất: bỏ pretrain (giữ BPE + T5) làm %PP giảm 44% → 30%, tức 14 điểm % (RQ4); chỉ khi bỏ **cả pretrain lẫn BPE** mới còn 1%. RQ2: PL/NL so với NL-only tăng 38 điểm % (T5) và 30 điểm % (BERT).
 
 ### BPE vs word-level tokenization
 
@@ -176,7 +176,7 @@ Paper không mô tả lại chi tiết; nó **tái sử dụng đúng pipeline c
 2. **Mô tả dataset thiếu trong paper:** Issue #4 — người dùng train lại chỉ đạt 29.5% (M1) so với 44%; tác giả thừa nhận dataset thực tế là **CVEFixes gộp Big-Vul** (8,482 mẫu), chi tiết không được ghi rõ trong paper, và yêu cầu recombine + re-split đúng 70/10/20.
 3. **Limitation paper tự thừa nhận (Threats to Validity):** kết quả không khái quát ngoài CVEFixes/Big-Vul; không có test case → không đo được patch semantically correct; hyperparams không được tối ưu (kết quả là cận dưới).
 4. **Hàm dài:** >512 token bị truncate bởi cửa sổ T5.
-5. **CWE hiếm:** các CWE có <5 mẫu gần như không sửa được (vd CWE-639, CWE-354, CWE-522 đạt 0%).
+5. **CWE hiếm:** paper nêu một số CWE <5 mẫu đạt 0% (vd CWE-639, CWE-354, CWE-522), nhưng cả nhóm CWE <5 mẫu (38 CWE, 71 dòng) vẫn đạt 21/71 = 29,6% trong lần chạy beam 50 của nhóm (21 CWE 0%, 8 CWE 100%).
 6. **HF test split ≠ `data/fine_tune_data/test.csv`:** cả hai có 1.706 dòng nhưng chỉ **516 CVE trùng nhau**; repo CSV có 1.612 unique `(source, target)` key, HF có 1.615. Raw predictions của paper chỉ align với **HF split** (0 key missing), nên phải dùng `MickyMike/cvefixes_bigvul` split `test`. Dùng nhầm file repo sẽ không tái hiện được 44%.
 
 ---
@@ -188,7 +188,7 @@ Paper không mô tả lại chi tiết; nó **tái sử dụng đúng pipeline c
 | ID | Câu hỏi thí nghiệm | Dataset/split | Baseline | Metric | Kết quả paper | Script GitHub | Độ khó repro | Ghi chú GPU/RAM |
 |---|---|---|---|---|---|---|---|---|
 | RQ1 | Accuracy của VulRepair vs baseline | CVEFixes+Big-Vul, test 1,706 hàm, beam 50 | VRepair (23%), CodeBERT (31%) | % Perfect Prediction | **VulRepair 44%**, CodeBERT 31%, VRepair 23% | M1_VulRepair_PL-NL/vulrepair_main.py (`--do_test`); VRepair từ repo ASSERT-KTH/VRepair; CodeBERT = M2 | **Thấp** (chỉ inference) | Checkpoint M1 có sẵn trên HF `MickyMike/VulRepair`; raw predictions của paper nằm sẵn ở `data/VulRepair_raw_predictions/` |
-| RQ2 | Lợi ích của pretrain | test 1,706 | 3 corpora × 2 kiến trúc (T5, BERT): PL/NL, NL-only, không pretrain | %PP | T5: PL/NL **44**, NL 6, none 1; BERT: PL/NL **31**, NL 1, none ≈0 (đọc từ Fig. 3); PL/NL cải thiện **30–38 điểm %** | M1 (T5+PL/NL), M4 (T5+NL), M3 (T5 none), M2 (BERT+PL/NL), M6 (BERT+NL), M5 (BERT none) | **Trung bình–cao** (6 model, nhưng checkpoint sẵn trên Google Drive) | Checkpoint M2–M10 trên Google Drive (link trong README từng folder) |
+| RQ2 | Lợi ích của pretrain | test 1,706 | 3 corpora × 2 kiến trúc (T5, BERT): PL/NL, NL-only, không pretrain | %PP | T5: PL/NL **44**, không pretrain 30, NL 6; BERT: PL/NL **31**, không pretrain 29, NL 1 (Fig. 3); PL/NL so với NL-only cải thiện **30–38 điểm %** | M1 (T5+PL/NL), M4 (T5+NL), M3 (T5 none), M2 (BERT+PL/NL), M6 (BERT+NL), M5 (BERT none) | **Trung bình–cao** (6 model, nhưng checkpoint sẵn trên Google Drive) | Checkpoint M2–M10 trên Google Drive (link trong README từng folder) |
 | RQ3 | Lợi ích của BPE | test 1,706 | 2 tokenizer × 3 kiến trúc | %PP | BPE cải thiện **9–14 điểm %**: VulRepair 44 vs 35; VRepair 34 vs 23; CodeBERT 31 vs 17 | M1 vs M7 (word); M8 (BPE+vanilla transformer); M2 vs M9 (word); VRepair gốc (word+copy) | **Trung bình–cao** | M8 cần cài fork transformers riêng (`M8_VRepair_subword/transformers`) và phải gỡ trước khi chạy model khác |
 | RQ4 | Ablation đóng góp từng thành phần | test 1,706 | 4 biến thể T5 | %PP | Pre+BPE+T5 **44**; Pre+Word+T5 35; NoPre+BPE+T5 30; NoPre+Word+T5 **1** → pretrain đóng góp 14 điểm %, BPE 9 điểm % | M1, M7, M3, M10 | **Trung bình** | — |
 | D1 | CWE nào sửa được | test 1,706 theo nhãn CWE | — | %PP theo CWE | Top-10 CWE nguy hiểm: **38% tổng** (171/449); CWE-416 53% (29/55), CWE-20 45% (68/152), CWE-125 32% (54/170), CWE-787 30% (16/53), CWE-78 33% (1/3), CWE-89 20% (1/5), CWE-22 25% (2/8), CWE-79 0%, CWE-352 0%; 100%: CWE-755, 706, 326, 667, 369, 77, 388, 436, 191; 0%: CWE-639, 354, 522 (hiếm, <5 mẫu) | Phân tích từ CSV raw predictions (`rq1_cve_fixes_raw_preds.csv`) + `cwe_id` | **Thấp** (chỉ lọc CSV) | Không cần GPU |
@@ -294,9 +294,9 @@ python vulrepair_main.py \
 
 1. **Exact match ≠ patch an toàn:** không compile, không chạy test, không kiểm tra patch còn giữ lỗ hổng hay không; 56% patch sai chưa được phân tích vì sao sai. (Paper tự thừa nhận, Threats to Validity; Liu et al. JSS 2021 phê bình chỉ đo perfect match.)
 2. **Function-level:** không xử lý fix liên-file/multi-hunk; nhiều CVE thật cần sửa nhiều file.
-3. **Cửa sổ 512 token:** hàm >500 token chỉ đạt 32% (truncate).
+3. **Cửa sổ 512 token:** paper: hàm >500 token chỉ đạt 32% (truncate). Self-run (`eval/length_analysis.py`): 767/1.706 hàm (45%) dài hơn 512 token BPE, %PP 29,2% so với 55,6% ở hàm vừa cửa sổ.
 4. **Chỉ C/C++:** không tổng quát cho Python/Java/etc.
-5. **Data leakage:** dedup → còn ~9–13% (Yadav & Wilson, ACSAC 2024; cảnh báo do chính tác giả ghi trên README repo).
+5. **Data leakage:** 797/1.706 cặp test trùng train; nhóm đo lại sau exact-dedup còn **25,41%** (`docs/results/bonus_splits.md`); Yadav & Wilson (ACSAC 2024, protocol khác) ~9–13%; cảnh báo do chính tác giả ghi trên README repo.
 6. **Trích dẫn nhầm corpus VRepair:** gọi 23,607 là "toàn bộ corpus pretrain" trong khi bản gốc là 534,848 cặp (xem A1).
 7. **Beam 50 bất tiện thực dụng:** analyst phải xem 50 ứng viên; top-1 chỉ 30%.
 8. **Nhạy seed/split khi train lại:** Issue #4 ghi nhận 44% → 29.5% khi split khác; tính ổn định của kết quả yếu.
@@ -353,12 +353,12 @@ python vulrepair_main.py \
 6. **Vì sao bỏ pretrain thì giảm mạnh? Con số 1% là gì?** — Bỏ pretrain (giữ BPE) chỉ giảm 44% → 30% (pretrain đóng góp 14 điểm %); 1% là biến thể bỏ **cả pretrain lẫn BPE** (NoPre+Word+T5, RQ4). Dữ liệu lỗ hổng quá ít (8,482 cặp) để học ngữ pháp code từ đầu. Lưu ý: nhóm chạy lại checkpoint M10 được 34,76% (14,98% sau dedup), không tái hiện được 1%.
 7. **Beam width 50 có ý nghĩa gì, top-1 là bao nhiêu?** — 50 ứng viên để so công bằng với VRepair; top-1 đạt 30%, top-5 41%; beam cao đánh đổi công sức analyst.
 8. **Dataset xây thế nào? Split?** — CVEFixes + Big-Vul = 8,482 cặp hàm C, 1,754 dự án, 180+ CWE, 1999–2021; split 70/10/20, test 1,706.
-9. **Đã nghe nói dataset có leakage — ảnh hưởng sao?** — Có: Yadav & Wilson (ACSAC 2024) chỉ ra trùng lặp train/test; dedup xong còn ~9–13%; chính repo đã dán cảnh báo. Chúng em trình bày như limitation và có thể tái eval với dedup (điểm cộng).
+9. **Đã nghe nói dataset có leakage — ảnh hưởng sao?** — Có: 797/1.706 cặp test (46,7%) trùng nguyên văn HF train. Nhóm đã tái eval: bỏ các dòng này, %PP còn **25,41%**; leaked 64,62% vs clean 25,41%; CVE-disjoint 3,11%. Yadav & Wilson (ACSAC 2024) dedup + protocol riêng được ~9–13%; chính repo đã dán cảnh báo.
 10. **Model có đảm bảo patch compile/test không?** — Không; chỉ exact match. Paper tự nhận đây là threat (Liu et al. 2021); nhóm đề xuất oracle compile làm điểm cộng.
-11. **Vì sao hàm >500 token kém?** — Cửa sổ T5 512 token → truncate (Discussion 6.2: 32% vs 64–77%).
+11. **Vì sao hàm >500 token kém?** — Cửa sổ T5 512 token → truncate (Discussion 6.2: 32% vs 64–77%). Nhóm đo lại: 45% hàm test bị cắt, %PP 29,2% vs 55,6%.
 12. **Vì sao CC cao thì kém?** — Hàm nhiều nhánh → nhiều đường ngữ nghĩa, sửa khó hơn; CC>20 chỉ còn 13–29% (Discussion 6.3).
 13. **Input có abstract không?** — Không; giữ mã nguồn thô + tag CWE + 4 tag đặc biệt `<StartLoc>`… `<ModEnd>` để model chú ý vùng sửa.
-14. **VulRepair sửa CWE nào tốt nhất?** — CWE-416 (UAF) 53%, CWE-20 (Input Validation) 45%; CWE hiếm (<5 mẫu) gần như 0% (Discussion 6.1).
+14. **VulRepair sửa CWE nào tốt nhất?** — Trong Top-10: CWE-416 (UAF) 53%, CWE-20 (Input Validation) 45% (Discussion 6.1). CWE hiếm (<5 mẫu): paper nêu vài CWE 0%, nhưng self-run cả nhóm đạt 21/71 = 29,6%.
 15. **So với LLM hiện đại thì sao?** — LLM lớn + execution-based validation vượt trội; nhưng VulRepair là baseline AVR chuẩn, artifact mở, và là bài học về vai trò pretrain/tokenization vẫn đúng đến nay.
 
 ---

@@ -16,7 +16,8 @@ Tái hiện thực nghiệm paper:
 | [`docs/NT521-PLAN.md`](docs/NT521-PLAN.md) | Plan thực thi: rubric, phân vai, timeline W1–W6, reproduction matrix |
 | [`docs/3540250.3549098.pdf`](docs/3540250.3549098.pdf) | Paper gốc (author copy) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Kết quả tái hiện thực nghiệm (Beam 50, Beam Sweep 1/5/10/50, Top-10/Top-15 CWE, phân tích độ lệch) |
-| [`docs/SLIDES.md`](docs/SLIDES.md) | Slide 15 phút (Marp) + speaker notes, bám storyboard A9 |
+| [`docs/REPORT.md`](docs/REPORT.md) / [`REPORT.pdf`](docs/REPORT.pdf) | Báo cáo viết: bài toán, phương pháp, kết quả tái hiện, bonus leakage, ưu/nhược |
+| [`docs/SLIDES.md`](docs/SLIDES.md) / [`SLIDES.pdf`](docs/SLIDES.pdf) | Slide 15 phút (Marp) + speaker notes, bám storyboard A9 |
 | [`docs/research/CK57-VulRepair-research.md`](docs/research/CK57-VulRepair-research.md) | Research dossier mới: audit dữ liệu, split mismatch, leakage, hướng bonus |
 | [`docs/research/work-plan.md`](docs/research/work-plan.md) | Work plan pipeline 9 phase + Kaggle workflow |
 
@@ -26,7 +27,7 @@ Tái hiện thực nghiệm paper:
 - **Điểm cộng (+1đ):** case study CWE-787/CWE-416 trên hàm toy + eval subset CWE.
 - **Không bắt buộc:** train lại từ đầu (chỉ khi có GPU ≥8 GB VRAM).
 
-## Kết quả dự kiến
+## Kết quả / trạng thái
 
 | Deliverable | Trạng thái |
 |---|---|
@@ -34,21 +35,35 @@ Tái hiện thực nghiệm paper:
 | [`kaggle/vulrepair_eval.py`](kaggle/vulrepair_eval.py) + [`eval/merge_results.py`](eval/merge_results.py) | ✅ Đã chạy trên Kaggle T4 ×2 |
 | [`run_eval.sh`](run_eval.sh) + [`eval/local_eval.py`](eval/local_eval.py) | ✅ Chạy offline trên máy local (smoke + replay 20 dòng khớp Kaggle) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) (nhóm vs paper, lệch số + nguyên nhân) | ✅ Beam 50: **43,73%** (746/1.706) vs 43,67% paper; Beam 1/5/10/50: **30% / 41% / 42% / 44%** |
-| [`eval/verify_results.py`](eval/verify_results.py) + [`docs/results/VERIFICATION.md`](docs/results/VERIFICATION.md) | ✅ 44 check PASS (rows, hits, CWE table, row 288, duplication) |
+| [`eval/verify_results.py`](eval/verify_results.py) + [`docs/results/VERIFICATION.md`](docs/results/VERIFICATION.md) | ✅ 45 check PASS (rows, hits, CWE table, bảng Top-15, row 288, duplication) |
 | PA-1 case study CWE-787/CWE-416 | ✅ [`docs/results/case_study.md`](docs/results/case_study.md) (beam 50 trên Kaggle T4; local 4 GB fallback beam 10) |
 | Bonus dedup / CVE-disjoint | ✅ [`docs/results/bonus_splits.md`](docs/results/bonus_splits.md): full 43,73% → exact-dedup **25,41%**; CVE-disjoint 3,11% |
 | Train lại M1 từ đầu | ✅ 30 epoch, T4 ×2, **9,46 h**, best val loss **0,1617**; beam-50 full **50,82%**, exact-dedup **25,85%** |
 | RQ4 ablation M3/M7/M10 | ✅ **29,66% / 35,11% / 34,76%** (paper 30/35/1; M10 lệch — xem `docs/RESULTS.md`) |
 | Slide 15 phút | ✅ [`docs/SLIDES.md`](docs/SLIDES.md) |
-| Video demo + dry-run | ⏳ W6 |
+| Video demo backup | ✅ [`docs/demo/demo.mp4`](docs/demo/demo.mp4) (`scripts/demo_walkthrough.sh`) |
+| Dry-run 15 phút | ⏳ nhóm tự tập + bấm giờ |
 
 ## Demo nhanh
 
 ```bash
-./demo.sh   # verify 44 check -> offline eval smoke -> PA-1 case study
+./demo.sh                       # verify 45 check -> inference smoke 5 dòng (live) -> PA-1 case study
+./scripts/demo_walkthrough.sh   # bản có thuyết minh dùng để quay video (~70 s)
 ```
 
 Script tự dùng `kaggle-output/case-study/case_study_beam50.json` nếu đã tải; nếu chưa, chạy case study local beam 10 vào `/tmp` (không ghi đè báo cáo đã commit).
+
+### Quay lại video demo
+
+```bash
+uv tool install asciinema                                   # 2.4
+curl -sLo /tmp/agg https://github.com/asciinema/agg/releases/latest/download/agg-x86_64-unknown-linux-gnu && chmod +x /tmp/agg
+stty cols 120 rows 36
+PAUSE=4 asciinema rec --overwrite -c scripts/demo_walkthrough.sh /tmp/demo.cast
+/tmp/agg --font-size 18 --theme monokai /tmp/demo.cast /tmp/demo.gif
+ffmpeg -y -i /tmp/demo.gif -movflags +faststart -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 23 docs/demo/demo.mp4
+```
 
 ## Chạy eval trên Kaggle (GPU T4)
 
@@ -108,15 +123,15 @@ python eval/merge_results.py \
 python eval/verify_results.py --out docs/results/VERIFICATION.md
 ```
 
-Script kiểm tra 1.706 dòng liên tục, hit count từng beam, bảng CWE khớp `results_beam*.md`, row 288, 8 dòng target chỉ có whitespace, và duplication của test split. Kết quả hiện tại: **44/44 check PASS**.
+Script kiểm tra 1.706 dòng liên tục, hit count từng beam, bảng CWE khớp `results_beam*.md`, bảng Top-15 theo beam trong `docs/RESULTS.md`, row 288, 9 dòng target chỉ có whitespace (8 dòng dự đoán rỗng được tính đúng), và duplication của test split. Kết quả hiện tại: **45/45 check PASS**.
 
 ## PA-1 case study (CWE-787 / CWE-416)
 
 ```bash
-.eval/venv39/bin/python eval/case_study.py --beams 50 --max-length 128
+.eval/venv39/bin/python eval/case_study.py --beams 50
 ```
 
-Sinh patch cho 5 hàm toy ngoài dataset (3× CWE-787, 2× CWE-416), lưu top-10 ứng viên và bảng đối chiếu CWE subset vào [`docs/results/case_study.md`](docs/results/case_study.md) + `case_study_raw.json`. Bản chính thức chạy **beam 50 trên Kaggle T4**: 0/5 exact match nhưng **2/5 top-1 đúng ngữ nghĩa** — minh họa hạn chế của exact-match. Local GPU 4 GB tự hạ xuống beam 10 nếu chạy lại.
+Sinh patch cho 5 hàm toy ngoài dataset (3× CWE-787, 2× CWE-416), lưu top-5 ứng viên mỗi hàm vào [`docs/results/case_study.md`](docs/results/case_study.md) (top-10 trong `case_study_raw.json`) kèm bảng đối chiếu CWE subset. Bản chính thức chạy **beam 50 trên Kaggle T4**: 0/5 exact match nhưng **2/5 top-1 đúng ngữ nghĩa** — minh họa hạn chế của exact-match. Local GPU 4 GB tự hạ xuống beam 10 nếu chạy lại.
 
 ### Chạy beam 50 trên Kaggle T4
 

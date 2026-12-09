@@ -701,3 +701,11 @@ artifacts/
   as private dataset `tdwuyn/vulrepair-ck57-ablation-ckpts`; notebook kernel running sharded beam-50 eval.
 - **Training:** notebook kernel queued behind the active GPU session; will start automatically.
 - Check status with `./scripts/kaggle_status.sh`; download outputs with `--download`.
+
+## 12. Execution log (2026-12-10)
+
+- **Training:** done — 30 epoch, Kaggle T4 x2, 9,46 h, best val loss 0,1617; beam-50 HF test 867/1.706 = 50,82%,
+  exact-dedup 235/909 = 25,85% (`docs/RESULTS.md` §8).
+- **RQ4 ablation:** done — M3 29,66%, M7 35,11%, M10 34,76% (paper 30/35/1; `docs/RESULTS.md` §9).
+- **Length analysis:** `eval/length_analysis.py` — 767/1.706 hàm > 512 token, %PP 29,2% vs 55,6%.
+- **Presentation:** slide 20 trang + PDF, video demo backup `docs/demo/demo.mp4`; còn dry-run 15 phút.

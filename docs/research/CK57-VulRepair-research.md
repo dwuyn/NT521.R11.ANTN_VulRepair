@@ -1,6 +1,6 @@
 # CK57 — VulRepair: Hồ sơ nghiên cứu & tái hiện
 
-**Trạng thái:** research hoàn tất ngày 2026-11-10.
+**Trạng thái:** research hoàn tất ngày 2026-11-10; tái hiện, train lại M1, ablation RQ4 và bonus hoàn tất 2026-12 — số liệu tự đo xem [`../RESULTS.md`](../RESULTS.md).
 **Phạm vi:** bài báo, replication package, dữ liệu, môi trường, quy trình bắt đầu, rủi ro, hướng điểm cộng.
 **Nguồn sự thật của nhóm:** tài liệu này + [`work-plan.md`](work-plan.md) + [`../../AGENTS.md`](../../AGENTS.md).
 
@@ -549,7 +549,7 @@ Sau khi train, chạy inference với `--model_name_or_path=Salesforce/codet5-ba
 
 | Việc | RTX 3090 (paper) | T4 x1 (ước tính) | T4 x2 (ước tính) |
 |---|---:|---:|---:|
-| Train 75 epoch | ~5,8 h | ~20–25 h (quá 12 h) | ~10–13 h (sát giới hạn) |
+| Train 75 epoch | ~5 h (paper; author log ~5,8 h) | ~20–25 h (quá 12 h) | ~10–13 h (sát giới hạn) |
 | Train ~35 epoch (early stop) | ~2,7 h | ~9–12 h | ~5–7 h |
 | Inference beam 50, 1.706 mẫu | ~1–2 h | ~2–4 h | ~2–4 h (1 GPU) |
 | Ablation inference (M3/M7) | ~1–2 h/model | ~2–4 h/model | ~2–4 h/model |
@@ -794,29 +794,29 @@ Từ test HF:
 
 ### 12.1. Tái hiện
 
-- [ ] Clone repo, ghi lại commit hash.
-- [ ] Môi trường được tài liệu hóa (Python, torch, transformers, GPU).
-- [ ] Data audit tái tạo được (8.482 dòng, 6.004 unique, leakage).
-- [ ] Inference M1 beam 50 → %PP ≈ 44%, có log + CSV.
-- [ ] Beam curve 1/5/10/50 → 30/41/…/44%.
-- [ ] Train M1 → checkpoint + test %PP; ghi delta so với paper.
-- [ ] Ít nhất 1 ablation (M3 hoặc M7) → %PP; ghi delta.
-- [ ] Phân tích per-CWE, length, complexity, OOV.
-- [ ] Error analysis 20–30 mẫu.
+- [x] Clone repo, ghi lại commit hash (`dd5fc24`, `docs/RESULTS.md` §1).
+- [x] Môi trường được tài liệu hóa (Python, torch, transformers, GPU).
+- [x] Data audit tái tạo được (8.482 dòng, 6.004 unique, 797 leaked).
+- [x] Inference M1 beam 50 → 746/1.706 = 43,73%, có CSV + verification.
+- [x] Beam curve 1/5/10/50 → 30/41/42/44%.
+- [x] Train M1 → checkpoint + test %PP (50,82%, dedup 25,85%); ghi delta so với paper.
+- [x] Ablation M3/M7/M10 → 29,66/35,11/34,76%; ghi delta.
+- [x] Phân tích per-CWE và độ dài hàm/bản vá (self-run). Complexity, OOV: chỉ trích paper.
+- [ ] Error analysis 20–30 mẫu — chưa làm; có case study 5 hàm toy + 4 ví dụ thật (`docs/results/case_study.md`).
 
 ### 12.2. Bonus
 
-- [ ] Dedup evaluation → %PP trước/sau.
-- [ ] CVE/project-disjoint evaluation → %PP.
-- [ ] Demo CLI/UI chạy được.
-- [ ] Kết luận trước/sau có số liệu.
+- [x] Dedup evaluation → %PP trước/sau (43,73% → 25,41%).
+- [x] CVE/project-disjoint evaluation → %PP (3,11% / 11,11%).
+- [x] Demo CLI chạy được (`demo.sh`, `scripts/demo_walkthrough.sh`).
+- [x] Kết luận trước/sau có số liệu.
 
 ### 12.3. Trình bày
 
-- [ ] Slide 15 phút, khớp rubric.
-- [ ] Demo + backup video.
+- [x] Slide 15 phút, khớp rubric (`docs/SLIDES.md`, PDF `docs/SLIDES.pdf`).
+- [x] Demo + backup video (`docs/demo/demo.mp4`).
 - [ ] Tập dượt 2 lần, không quá giờ.
-- [ ] Q&A prep.
+- [x] Q&A prep (`docs/NT521-RESEARCH.md` A10, 15 câu).
 - [ ] Tài liệu tham khảo đầy đủ.
 
 ---

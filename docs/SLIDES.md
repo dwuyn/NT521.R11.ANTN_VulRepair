@@ -3,6 +3,12 @@ marp: true
 theme: default
 paginate: true
 title: "VulRepair — NT521.R11.ANTN"
+style: |
+  section { font-size: 21px; padding: 36px 56px; }
+  section h1 { font-size: 34px; margin-bottom: 12px; }
+  table { font-size: 17px; }
+  pre, code { font-size: 15px; }
+  blockquote { font-size: 18px; }
 ---
 
 # VulRepair: T5-based Automated Vulnerability Repair
@@ -121,9 +127,9 @@ VulRepair **không pretrain thêm**: chỉ fine-tune cross-entropy trên cặp (
 
 - Decoder sinh từng token; mỗi bước giữ **k chuỗi** có tổng log-prob cao nhất, dừng ở `</s>`.
 - Upstream gọi `model.generate(num_beams=k, num_return_sequences=k, do_sample=False)` → trả về **k ứng viên**.
-- **Perfect Prediction@k** = hàm được tính đúng nếu **≥1/k** ứng viên trùng chính xác bản vá người viết (sau `clean_tokens`).
+- **Perfect Prediction@k** = hàm được tính đúng nếu **ít nhất 1 trong k** ứng viên trùng chính xác bản vá người viết (sau `clean_tokens`).
 - Paper dùng k = 50 để so với VRepair; top-1 chỉ 30%.
-- Hệ quả: exact match bỏ qua bản vá đúng ngữ nghĩa nhưng khác chữ (xem case study, slide 10); analyst phải duyệt tới 50 ứng viên.
+- Hệ quả: exact match bỏ qua bản vá đúng ngữ nghĩa nhưng khác chữ (xem slide "PA-1 — Case study"); analyst phải duyệt tới 50 ứng viên.
 
 ---
 
@@ -137,7 +143,7 @@ VulRepair **không pretrain thêm**: chỉ fine-tune cross-entropy trên cặp (
 | M10 NoPre+Word+T5 | ✗ | word | 1% | 34,76% ⚠ |
 
 - Bỏ pretrain (giữ BPE): 44 → **30** = pretrain đóng góp **14 điểm %**; đổi BPE → word: 44 → **35** = **9 điểm %**.
-- Chỉ khi bỏ **cả hai** mới còn **1%** (paper); bản self-run M10 không tái hiện được số này (slide 11B).
+- Chỉ khi bỏ **cả hai** mới còn **1%** (paper); bản self-run M10 không tái hiện được số này (slide "RQ4 ablation — self-run").
 - RQ2: cùng pretrain PL/NL, T5 44% vs BERT (CodeBERT) 31%; PL/NL so với NL-only: +38 điểm % (T5), +30 (BERT).
 - BPE xử lý OOV: 627/1.706 cặp (37%) có token mới trong bản vá; VulRepair sửa đúng 37% subset này, VRepair copy mechanism: **0%**.
 
@@ -155,7 +161,7 @@ VulRepair **không pretrain thêm**: chỉ fine-tune cross-entropy trên cặp (
 | CWE | 180+ |
 | Split | 70/10/20 |
 
-**Caveat phải nói:** test split có **91 nhóm `(source, target)` trùng = 182 dòng (10,7%)**. Dedup theo Yadav & Wilson (ACSAC 2024) làm exact match giảm mạnh (~9–13%); chính repo paper đã dán cảnh báo.
+**Caveat phải nói:** **797/1.706 cặp test (46,7%) trùng nguyên văn với train** → bỏ đi, %PP còn **25,41%** (slide "Bonus — bỏ leakage"). Yadav & Wilson (ACSAC 2024) đo trùng lặp train/test theo protocol khác: ~9–13%; chính repo paper đã dán cảnh báo. Ngoài ra test có 91 nhóm trùng nội bộ = 182 dòng (10,7%).
 
 > Lưu ý kỹ thuật: `data/fine_tune_data/test.csv` trong repo **khác** HF split (chỉ 516 CVE trùng). Phải dùng `MickyMike/cvefixes_bigvul` split `test` mới align được raw predictions.
 
@@ -169,7 +175,7 @@ VulRepair **không pretrain thêm**: chỉ fine-tune cross-entropy trên cặp (
 - Mock `datasets.load_dataset` bằng CSV; symlink checkpoint; offline HF.
 - Beam 50: **168 phút**; beam 1/5/10: 16/31/43 phút.
 
-**Offline local:** `./run_eval.sh --limit 5 --beams 1` → replay 20 dòng beam 5 trên GTX 1650 khớp **20/20 nhãn + 20/20 chuỗi** với Kaggle T4.
+**Offline local:** `./run_eval.sh --limit 20 --beams 5` → replay 20 dòng beam 5 trên GTX 1650 khớp **20/20 nhãn + 20/20 chuỗi** với Kaggle T4.
 
 ---
 
@@ -187,6 +193,8 @@ VulRepair **không pretrain thêm**: chỉ fine-tune cross-entropy trên cặp (
 - RTX 3090: không lọt top-50.
 - Nguyên nhân: FP32 summation khác nhau giữa Turing (`sm_75`) và Ampere (`sm_86`) → near-tie ở beam 50.
 - Không có dòng nào `ours=0, paper=1`.
+
+> ⚠ 797/1.706 cặp test (46,7%) trùng nguyên văn train → bỏ đi, %PP còn **25,41%** (slide "Bonus — bỏ leakage").
 
 ---
 
@@ -216,7 +224,7 @@ Beam 1→5 tăng mạnh nhất (+10,5 điểm %); 10→50 chỉ +1,76 điểm % 
 
 - CWE-416 (UAF) là nhóm sửa tốt nhất trong Top-10.
 - CWE-787 chỉ ~30% — case study PA-1 chọn đúng nhóm yếu.
-- CWE hiếm (<5 mẫu) gần như 0%.
+- CWE hiếm (<5 mẫu): paper nêu vài CWE 0% (CWE-639/354/522); self-run cả nhóm 38 CWE / 71 dòng đạt **21/71 = 29,6%** (21 CWE 0%, 8 CWE 100%).
 
 ---
 
@@ -251,7 +259,7 @@ Beam 1→5 tăng mạnh nhất (+10,5 điểm %); 10→50 chỉ +1,76 điểm % 
 **Nhược**
 - Exact match ≠ patch an toàn; không compile/test.
 - Function-level; không xử lý multi-file/multi-hunk.
-- Cửa sổ 512 token: hàm >500 token chỉ ~32%.
+- Cửa sổ 512 token: **767/1.706 hàm (45%)** bị cắt → %PP **29,2%** vs 55,6% ở hàm vừa cửa sổ (self-run; paper: 32% với hàm >500 token).
 - Data duplication: post-hoc clean còn **25,4%**; ACSAC 2024 (protocol khác) ~9–13%.
 - Beam 50: analyst phải xem 50 ứng viên; top-1 chỉ 30%.
 - Train lại nhạy split/seed: Issue #4 ghi nhận 44% → 29,5%.
@@ -298,26 +306,26 @@ python eval/verify_results.py --out docs/results/VERIFICATION.md
 ./run_eval.sh --limit 5 --beams 1
 
 # 3) case study toy
-.eval/venv39/bin/python eval/case_study.py --beams 50 --max-length 128
+.eval/venv39/bin/python eval/case_study.py --beams 50
 ```
 
-- Verification: **44/44 check PASS**; ablation **18/18 check PASS**.
+- Verification: **45/45 check PASS**; ablation **18/18 check PASS**.
 - Offline replay: 20/20 dòng khớp Kaggle T4.
 - Case study: `docs/results/case_study.md` (beam 50 trên Kaggle T4).
 - Train lại M1: 30 epoch, T4 ×2, **9,46 h**, best val loss **0,1617**; top-1 local **41,91%** (715/1.706) vs paper 30,07%.
 - Beam-50 full: **50,82%** (867/1.706) — cao hơn paper +7,15 điểm %, nhưng exact-dedup chỉ **25,85%**; **72,9%** hit nằm ở cặp test trùng train.
 - So released model sau dedup: **25,85% vs 25,41%** (+0,44 điểm %) → không phải cải thiện thực chất; headline cao là leakage/overfit.
-- RQ4: M3 **29,66%**, M7 **35,11%**, M10 **34,76%** (paper 30/35/1; M10 lệch — xem slide 11B).
-- Còn: video demo 2–3 phút + dry-run 15 phút.
+- RQ4: M3 **29,66%**, M7 **35,11%**, M10 **34,76%** (paper 30/35/1; M10 lệch — xem slide "RQ4 ablation — self-run").
+- Video demo backup: `docs/demo/demo.mp4` (`scripts/demo_walkthrough.sh`).
 
 ---
 
 # 13. Kết luận
 
-- Tái hiện **thành công** RQ1 + beam sweep + CWE Table 2 trên checkpoint chính thức.
+- Tái hiện **thành công** RQ1 (43,73% vs 43,67%) + beam sweep + CWE Table 2 trên checkpoint chính thức; nhưng chỉ **25,41%** trên cặp test không trùng train.
 - Train lại M1 từ đầu: 30 epoch, 9,46 h, best val 0,1617; beam-50 full 50,82% nhưng exact-dedup 25,85% → headline cao do leakage/overfit.
 - RQ4: M3/M7 khớp paper; M10 lệch lớn (release/paper discrepancy, đã kiểm tra weight).
-- Đóng góp thêm: verification 44/44 + 18/18, replay offline, case study CWE-787/416, bonus dedup.
+- Đóng góp thêm: verification 45/45 + 18/18, replay offline, case study CWE-787/416, bonus dedup.
 - Hạn chế cần nói thẳng: exact match, data duplication, cửa sổ 512 token.
 
 **Q&A:** xem `docs/NT521-RESEARCH.md` A10 (15 câu) + `docs/results/VERIFICATION.md`.

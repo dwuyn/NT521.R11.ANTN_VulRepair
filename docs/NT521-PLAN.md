@@ -87,10 +87,10 @@ Quy tắc: **A luôn được làm trước và giữ làm kết quả tối thi
 
 - [x] Chạy được **X script**: `run_eval.sh` trên máy nhóm (venv pinned, offline sau lần tải đầu) — smoke CPU/GPU đã chạy; full 1.706 dòng beam 50 đã chạy trên Kaggle T4 (4 GB VRAM không đủ cho beam 50).
 - [x] Ra **bảng Y**: `docs/RESULTS.md` có 4 bảng — (1) %PP beam 50 của nhóm vs 44% paper, (2) beam sweep 1/5/10/50 vs Fig. 8, (3) %PP theo CWE (Top-10) vs Table 2, (4) Top-15 CWE; mỗi bảng có cột lệch + giải thích.
-- [x] Giải thích được **lệch Z**: mọi con số lệch đều có lời giải (hardware FP32 row 288, dataset duplication, split HF vs repo, 8 target whitespace).
-- [ ] Biện luận ưu/nhược theo A7 có trong slide + trả lời được ≥10/15 câu A10 khi thử nội bộ: ưu/nhược đã có trong `docs/SLIDES.md` (slide 11, 11A, 11B) + `docs/results/case_study.md`; **còn video demo và dry-run Q&A**.
+- [x] Giải thích được **lệch Z**: mọi con số lệch đều có lời giải (hardware FP32 row 288, dataset duplication, split HF vs repo, 9 target whitespace — 8 tính đúng).
+- [ ] Biện luận ưu/nhược theo A7 có trong slide + trả lời được ≥10/15 câu A10 khi thử nội bộ: ưu/nhược đã có trong `docs/SLIDES.md` (slide 11, 11A, 11B), `docs/REPORT.md` §7 và `docs/results/case_study.md`; **còn dry-run Q&A nội bộ**.
 
-> **Trạng thái 2026-12-10:** M2–M5 xong; train lại M1 (30 epoch) + RQ4 M3/M7/M10 xong; slide 15 phút xong (đã thêm slide phương pháp 3A–3D, sửa bảng RQ4); `verify_results.py` 44/44, `verify_ablation.py` 18/18 PASS; còn M6 (video demo + dry-run).
+> **Trạng thái 2026-12-10:** M2–M5 xong; train lại M1 (30 epoch) + RQ4 M3/M7/M10 xong; slide 15 phút (20 slide + `docs/SLIDES.pdf`), báo cáo viết `docs/REPORT.pdf`, video demo backup `docs/demo/demo.mp4`; `verify_results.py` 45/45, `verify_ablation.py` 18/18 PASS; còn M6 phần dry-run 15 phút (nhóm tự tập, bấm giờ).
 
 ## 9. Phụ thuộc chéo giữa các hạng mục
 

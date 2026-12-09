@@ -1,6 +1,6 @@
 # Bonus splits — VulRepair M1 (beam 50)
 
-Post-hoc evaluation of the released checkpoint on filtered test sets. No retraining: the model saw the original training split, including duplicated pairs. These numbers measure how much of the headline score survives when leaked / overlapping rows are removed.
+Post-hoc evaluation of the released checkpoint `MickyMike/VulRepair` on filtered test sets. No retraining: the model saw the original training split, including duplicated pairs. These numbers measure how much of the headline score survives when leaked / overlapping rows are removed.
 
 ## Summary
 
@@ -46,5 +46,5 @@ Leaked rows are **46.7%** of the test set; they account for **69.0%** of all cor
 - **source_dedup**: stricter; remove any test row whose `source` appears in train (even with a different target).
 - **internal_dedup**: collapse duplicate `(source, target)` rows inside the test split, keeping the first.
 - **cve_disjoint / project_disjoint**: remove test rows whose `cve_id` / project (`owner@repo`) appears in train.
-- The model is **not retrained**; this is a test-set filtering study. A fully clean model would also deduplicate the training set and retrain.
+- The model is **not retrained on deduplicated data**; this is a test-set filtering study. A fully clean model would also deduplicate the training set and retrain.
 - Prediction flags come from `docs/results/vulrepair_predictions_beam50.csv`; row order is checked against HF `test.csv`.

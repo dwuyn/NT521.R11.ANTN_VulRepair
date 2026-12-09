@@ -17,7 +17,7 @@ Read these first:
 - `docs/research/work-plan.md` — phased plan, Kaggle workflow, risk register.
 - `docs/3540250.3549098.pdf` — the paper.
 
-## 2. Current state (2026-11-15)
+## 2. Current state (2026-12-10)
 
 - The repo now contains the **completed eval-only replication** restored from the pre-reset backup:
   - `eval/`, `kaggle/`, `run_eval.sh`, `demo.sh`
@@ -26,11 +26,11 @@ Read these first:
   - `docs/research/` (new research dossier + work plan)
 - **Main result:** beam 50 = **746/1,706 = 43.73%** vs paper 745/1,706 = 43.67% (44% rounded).
 - Beam sweep: **30% / 41% / 42% / 44%** for beam 1/5/10/50.
-- `python eval/verify_results.py --out docs/results/VERIFICATION.md` → **44/44 checks PASS**.
-- Case study CWE-787/CWE-416 + slide 15 phút đã có.
+- `python eval/verify_results.py --out docs/results/VERIFICATION.md` → **45/45 checks PASS**.
+- Case study CWE-787/CWE-416 + slide 15 phút (20 slide, gồm method 3A–3D) đã có; video demo backup `docs/demo/demo.mp4`.
 - **Training:** M1 fine-tuned 30 epochs on T4 x2, 9.46 h, best val loss 0.1617; full beam-50 **867/1,706 = 50.82%** (top-1 41.91%). Exact-dedup 235/909 = **25.85%**; 72.9% of hits are leaked test pairs. Higher than paper due leakage/overfit, not a cleaner repair result.
 - **RQ4:** M3 29.66%, M7 35.11%, M10 34.76% (paper 30/35/1; M10 discrepancy documented in `docs/RESULTS.md`).
-- **Remaining:** video demo + dry-run 15 phút.
+- **Remaining:** dry-run 15 phút (human rehearsal).
 - Local GPU is a **GTX 1650 4 GB** — do not attempt full training locally.
 - Kaggle CLI is configured (`~/.kaggle/access_token`, user `tdwuyn`).
 - Use Kaggle **T4 x2 (16 GB each)** for training/inference. Quota ~30 h/week, 12 h/session.
@@ -44,11 +44,12 @@ Status snapshot:
 | RQ1 beam 50 | ✅ 43.73% |
 | Beam sweep 1/5/10/50 | ✅ 30/41/42/44% |
 | CWE analysis + case study | ✅ |
-| Verification (44 checks) | ✅ |
+| Verification (45 checks) | ✅ |
 | Slides 15 phút | ✅ |
 | Training from scratch | ✅ 30 epochs, 9.46 h, best val 0.1617; beam-50 **50.82%**, dedup **25.85%** |
 | RQ4 ablation M3/M7/M10 | ✅ 29.66% / 35.11% / 34.76% (M10 paper 1% anomaly) |
-| Video demo + dry-run | ⏳ |
+| Video demo | ✅ `docs/demo/demo.mp4` |
+| Dry-run 15 phút | ⏳ |
 
 ## 3. Golden rules
 
@@ -85,7 +86,7 @@ Status snapshot:
 | **Self-trained M1 beam 50** | **867 / 1,706 = 50.82%**; top-1 41.91%; exact-dedup **235 / 909 = 25.85%**; 72.9% of hits leaked |
 | Known divergence | row 288 (CWE-400, CVE-2011-2918): T4 finds patch in top-50, RTX 3090 does not; FP32 near-tie |
 | Test-internal duplication | 91 groups / 182 rows (10.7%) |
-| Verification | 44/44 checks PASS (`eval/verify_results.py`) |
+| Verification | 45/45 checks PASS (`eval/verify_results.py`) |
 | Best validation epoch in author log | ~epoch 23 (loss 0.2555); later epochs overfit |
 | Author training time | ~5.8 h on RTX 3090, 75 epochs, batch 4 |
 | M1 default output | `M1_VulRepair_PL-NL/raw_predictions/VulRepair_raw_preds.csv` |
@@ -104,13 +105,16 @@ pwn-proj/
 │   ├── NT521-RESEARCH.md      # research bản cũ (đầy đủ)
 │   ├── NT521-PLAN.md          # plan bản cũ
 │   ├── RESULTS.md             # kết quả tái hiện + phân tích độ lệch
-│   ├── SLIDES.md              # slide 15 phút (Marp)
-│   ├── results/               # CSV dự đoán + verification + case study
+│   ├── REPORT.md / REPORT.pdf # báo cáo viết (5 trang)
+│   ├── SLIDES.md / SLIDES.pdf # slide 15 phút (Marp) + bản PDF
+│   ├── demo/demo.mp4          # video demo backup (scripts/demo_walkthrough.sh)
+│   ├── results/               # CSV dự đoán + verification + case study + length analysis
 │   └── research/              # research dossier + work plan mới
 ├── eval/
 │   ├── local_eval.py          # chạy offline, chia shard, resume
 │   ├── merge_results.py       # gộp shard + align với paper
-│   ├── verify_results.py      # 44 invariant checks
+│   ├── verify_results.py      # 45 invariant checks
+│   ├── length_analysis.py     # %PP theo độ dài hàm / bản vá
 │   └── case_study.py          # PA-1 CWE-787/CWE-416
 ├── kaggle/
 │   ├── vulrepair_eval.py      # kernel beam sweep trên T4 x2
@@ -263,7 +267,7 @@ kaggle kernels output tdwuyn/vulrepair-ck57-train -p kaggle-output/train
 
 Training kernel notes (2026-12):
 
-- `kaggle/vulrepair_train/train.py` runs **30 epochs** on T4 x2 with the same pinned stack; one epoch measured at ~17.4 min, so the full run is ~9 h.
+- `kaggle/vulrepair_train/train.py` runs **30 epochs** on T4 x2 with the same pinned stack; measured ~18.9 min/epoch (smoke 19.35 min), full run 9.46 h.
 - It patches only `args.n_gpu = torch.cuda.device_count()` (DataParallel), keeps batch 4 / seed 123456, and saves `checkpoint-best-loss/model.bin`.
 - `kaggle/vulrepair_train_smoke/` is the 1-epoch smoke kernel.
 - After training, download the checkpoint and upload it as the private dataset `tdwuyn/vulrepair-ck57-trained`; `kaggle/vulrepair_train_eval/` evaluates it with beam 50.
@@ -282,7 +286,7 @@ Training kernel notes (2026-12):
 
 ## 10A. Restored eval pipeline (already reproduced)
 
-Artifacts are committed under `docs/results/`; the full beam-50 run is **746/1,706 = 43.73%** and verification passes **44/44**.
+Artifacts are committed under `docs/results/`; the full beam-50 run is **746/1,706 = 43.73%** and verification passes **45/45**.
 
 ```bash
 # 1. Verify committed CSVs and markdown tables
@@ -305,7 +309,7 @@ python3 eval/merge_results.py \
   --beams 50 --out docs/results --top 15
 
 # 5. PA-1 case study (CWE-787/CWE-416)
-.eval/venv39/bin/python eval/case_study.py --beams 50 --max-length 128
+.eval/venv39/bin/python eval/case_study.py --beams 50
 
 # 6. Bonus: dedup / CVE / project disjoint splits (no GPU)
 python3 eval/bonus_splits.py --beam 50
@@ -319,8 +323,8 @@ Important invariants:
 - Shard files must be named `beam<B>_<start>_<end>.csv` and cover rows `0..1705` contiguously.
 - Do not run two shards concurrently on the same physical GPU; CUDA OOM.
 - Use HF `test.csv`, never `data/fine_tune_data/test.csv` (only 477/1,706 pairs overlap).
-- `row 288` is the known T4-vs-RTX3090 divergence; 8 whitespace-only targets count as correct under upstream `clean_tokens`.
-- Test split has 91 duplicate groups / 182 rows (10.7%); report this leakage caveat.
+- `row 288` is the known T4-vs-RTX3090 divergence; 9 whitespace-only targets, of which the 8 with empty predictions count as correct under upstream `clean_tokens` (row 934 is 0 in both runs).
+- Main leakage caveat: 797/1,706 HF test pairs also occur in HF train (exact-dedup %PP 25.41%). Separately, the test split has 91 duplicate groups / 182 rows (10.7%).
 - Do not rerun the full sweep unless the checkpoint or test split changes.
 
 ## 11. Known pitfalls
@@ -340,15 +344,15 @@ Important invariants:
 
 ## 12. Verification checklist before claiming done
 
-- [ ] Command and environment logged.
-- [ ] Data audit numbers match the research doc.
-- [ ] Inference %PP and beam curve recorded.
-- [ ] Training checkpoint tested on the correct split.
-- [ ] At least one ablation recorded or explicitly marked unavailable.
-- [ ] Analysis has self-run evidence, not only paper quotes.
-- [ ] Leakage caveat included wherever 44% is quoted.
-- [ ] Demo runs 3× and has a backup video.
-- [ ] No large files or secrets committed.
+- [x] Command and environment logged.
+- [x] Data audit numbers match the research doc.
+- [x] Inference %PP and beam curve recorded.
+- [x] Training checkpoint tested on the correct split.
+- [x] At least one ablation recorded or explicitly marked unavailable.
+- [x] Analysis has self-run evidence, not only paper quotes.
+- [x] Leakage caveat included wherever 44% is quoted.
+- [x] Demo runs 3× and has a backup video.
+- [x] No large files or secrets committed.
 
 ## 13. Next actions
 
@@ -357,13 +361,12 @@ Core replication is done. Remaining work is presentation/demo and optional exten
 1. Verify restored artifacts:
    ```bash
    python3 eval/verify_results.py --out docs/results/VERIFICATION.md
-   # expected: OK: 44 checks passed
+   # expected: OK: 45 checks passed
    ```
-2. Record the 2–3 minute demo video (verify → offline smoke → case study) and a 15-minute dry-run.
-3. Rehearse Q&A using `docs/SLIDES.md` speaker notes.
-4. Optional training from scratch on Kaggle: follow `docs/research/work-plan.md` P3; batch 4, seed 123456, early stop ~35 epochs.
-5. Optional bonus: dedup test set (91 groups / 182 rows internal duplicates) or CVE/project-disjoint evaluation.
-6. If any result changes, update `docs/RESULTS.md`, `docs/results/VERIFICATION.md`, and this file.
+2. Run the 15-minute dry-run with a timer; rehearse Q&A using `docs/NT521-RESEARCH.md` A10 and `docs/SLIDES.md` speaker notes.
+3. Backup video: `docs/demo/demo.mp4`; re-record with `scripts/demo_walkthrough.sh` (README "Quay lại video demo") if results change.
+4. Done: training from scratch (`docs/RESULTS.md` §8) and dedup / CVE / project-disjoint bonus (§7).
+5. If any result changes, update `docs/RESULTS.md`, `docs/results/VERIFICATION.md`, and this file.
 
 **Do not redo** the beam sweep or full beam-50 eval unless the checkpoint/test split changes; results are committed and verified.
 
