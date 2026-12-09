@@ -71,6 +71,8 @@ def main():
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--csv", default=DEFAULT_CSV)
     ap.add_argument("--beam", type=int, default=50)
+    ap.add_argument("--model", default="released checkpoint `MickyMike/VulRepair`",
+                    help="model description written into the report header")
     args = ap.parse_args()
 
     pred = load_csv(args.preds)
@@ -159,7 +161,7 @@ def main():
     lines = [
         f"# Bonus splits — VulRepair M1 (beam {args.beam})",
         "",
-        "Post-hoc evaluation of the released checkpoint on filtered test "
+        f"Post-hoc evaluation of the {args.model} on filtered test "
         "sets. No retraining: the model saw the original training split, "
         "including duplicated pairs. These numbers measure how much of the "
         "headline score survives when leaked / overlapping rows are removed.",
@@ -207,11 +209,11 @@ def main():
         "inside the test split, keeping the first.",
         "- **cve_disjoint / project_disjoint**: remove test rows whose "
         "`cve_id` / project (`owner@repo`) appears in train.",
-        "- The model is **not retrained**; this is a test-set filtering "
+        "- The model is **not retrained on deduplicated data**; this is a test-set filtering "
         "study. A fully clean model would also deduplicate the training set "
         "and retrain.",
-        "- Prediction flags come from `docs/results/vulrepair_predictions_"
-        f"beam{args.beam}.csv`; row order is checked against HF `test.csv`.",
+        f"- Prediction flags come from `{os.path.relpath(args.preds)}`; "
+        "row order is checked against HF `test.csv`.",
         "",
     ]
     with open(args.out, "w", encoding="utf-8") as fh:

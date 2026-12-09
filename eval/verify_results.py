@@ -24,10 +24,12 @@ N_ROWS = 1706
 DUP_GROUPS = 91
 DUP_ROWS = 182
 ROW_288 = (288, "CWE-400", "CVE-2011-2918", 1)
-# Eight test rows have a whitespace-only target; upstream clean_tokens
-# reduces both the target and the matching beam to "", so they count as
-# correctly predicted (paper does the same).
+# Nine test rows have a whitespace-only target. Upstream clean_tokens reduces
+# the target to ""; eight of them also get an empty beam and count as correct
+# (paper does the same). Row 934 gets a non-empty prediction and is 0 in both.
 EMPTY_ROWS = {285, 715, 980, 1013, 1202, 1235, 1506, 1680}
+REPORT_ROW = re.compile(r"^\|\s*(CWE-\d+)\s*\|\s*(\d+)\s*\|" +
+                        r"\s*(\d+) \(([\d,]+)%\)\s*\|" * 4)
 
 
 class Checker:
@@ -64,6 +66,8 @@ def parse_result_table(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="docs/results")
+    ap.add_argument("--report", default="docs/RESULTS.md",
+                    help="report whose per-beam Top-15 CWE table is checked")
     ap.add_argument("--beams", default="1,5,10,50")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -130,6 +134,31 @@ def main():
             c.check(f"beam{beam}: source/target/cwe/cve align with beam{min(frames)}",
                     df[["source", "target", "cwe_id", "cve_id"]].equals(
                         ref[["source", "target", "cwe_id", "cve_id"]]))
+
+    report_beams = (1, 5, 10, 50)
+    if all(b in frames for b in report_beams) and os.path.exists(args.report):
+        grouped = {b: frames[b].groupby("cwe_id")["correctly_predicted"].agg(
+            n="size", hits="sum") for b in report_beams}
+        bad, seen = [], 0
+        for line in open(args.report, encoding="utf-8"):
+            m = REPORT_ROW.match(line)
+            if not m:
+                continue
+            seen += 1
+            cwe, n = m.group(1), int(m.group(2))
+            for i, b in enumerate(report_beams):
+                hits, pct = int(m.group(3 + 2 * i)), m.group(4 + 2 * i)
+                g = grouped[b]
+                if cwe not in g.index:
+                    bad.append(f"{cwe} missing")
+                    break
+                exp_n, exp_h = int(g.loc[cwe, "n"]), int(g.loc[cwe, "hits"])
+                exp_pct = f"{exp_h / exp_n:.1%}".rstrip("%").replace(".", ",")
+                if (n, hits, pct) != (exp_n, exp_h, exp_pct):
+                    bad.append(f"{cwe} beam{b}: md=({n},{hits},{pct}%) "
+                               f"csv=({exp_n},{exp_h},{exp_pct}%)")
+        c.check(f"{os.path.basename(args.report)}: per-beam CWE table matches CSVs",
+                seen > 0 and not bad, "; ".join(bad) or f"{seen} rows")
 
     dup_detail = "n/a"
     if 50 in frames:

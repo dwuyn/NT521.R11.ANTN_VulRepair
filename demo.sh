@@ -9,8 +9,8 @@ echo "== 1/3: verify committed results =="
 python3 eval/verify_results.py --out docs/results/VERIFICATION.md | tail -1
 
 echo
-echo "== 2/3: offline local eval smoke (5 rows, beam 1) =="
-./run_eval.sh --limit 5 --beams 1 | tail -6
+echo "== 2/3: offline local eval smoke (5 rows, beam 1, live inference) =="
+./run_eval.sh --limit 5 --beams 1 --no-reuse | tail -6
 
 echo
 echo "== 3/3: PA-1 case study =="
