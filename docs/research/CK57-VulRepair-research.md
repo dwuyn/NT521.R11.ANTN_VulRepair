@@ -802,7 +802,7 @@ Từ test HF:
 - [x] Train M1 → checkpoint + test %PP (50,82%, dedup 25,85%); ghi delta so với paper.
 - [x] Ablation M3/M7/M10 → 29,66/35,11/34,76%; ghi delta.
 - [x] Phân tích per-CWE và độ dài hàm/bản vá (self-run). Complexity, OOV: chỉ trích paper.
-- [ ] Error analysis 20–30 mẫu — chưa làm; có case study 5 hàm toy + 4 ví dụ thật (`docs/results/case_study.md`).
+- [x] Error analysis 30 mẫu sai + đặc trưng tự động (`eval/error_analysis.py`, `docs/RESULTS.md` §4.4).
 
 ### 12.2. Bonus
 

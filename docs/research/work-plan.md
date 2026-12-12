@@ -708,4 +708,4 @@ artifacts/
   exact-dedup 235/909 = 25,85% (`docs/RESULTS.md` §8).
 - **RQ4 ablation:** done — M3 29,66%, M7 35,11%, M10 34,76% (paper 30/35/1; `docs/RESULTS.md` §9).
 - **Length analysis:** `eval/length_analysis.py` — 767/1.706 hàm > 512 token, %PP 29,2% vs 55,6%.
-- **Presentation:** slide 20 trang + PDF, video demo backup `docs/demo/demo.mp4`; còn dry-run 15 phút.
+- **Presentation:** slide 21 trang + PDF (thêm 11C error analysis), video demo backup `docs/demo/demo.mp4`; còn dry-run 15 phút.

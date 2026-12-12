@@ -266,6 +266,25 @@ Beam 1→5 tăng mạnh nhất (+10,5 điểm %); 10→50 chỉ +1,76 điểm % 
 
 ---
 
+# 11C. Vì sao sai? — error analysis (self-run)
+
+| Nhóm (cả 1.706 dòng) | n | %PP |
+|---|---:|---:|
+| Bản vá 1 đoạn / ≥2 đoạn | 722 / 984 | 58,0% / **33,2%** |
+| Chỗ lỗi trong cửa sổ / sau token 510 | 1.445 / 261 | 48,2% / **18,8%** |
+
+**30 mẫu sai đọc tay** (15 leaked + 15 clean): 7 thiếu một phần bản vá nhiều đoạn · 6 cần identifier/hằng số mới · 6 đúng chỗ nhưng sai cách sửa · 5 chỗ lỗi bị cắt · **4 gần đúng** · 1 sửa sai chỗ · 1 rỗng.
+
+- Row 532: chỉ khác tên nhãn `goto` (`parse_scheme_end` vs `softfail`) → bị tính sai.
+- Clean sai chủ yếu do **sai cách sửa** (5/6); gần đúng phần lớn là cặp leaked (3/4) → nhớ train.
+
+<!--
+Nhãn do trợ lý AI gán khi đọc code; nhóm cần kiểm tra lại: docs/results/error_analysis_review.md.
+Chỉ có top-1 cho dòng sai (upstream không lưu 50 ứng viên).
+-->
+
+---
+
 # 11A. Bonus — bỏ leakage
 
 | Split | n | %PP |

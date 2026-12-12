@@ -27,7 +27,7 @@ Read these first:
 - **Main result:** beam 50 = **746/1,706 = 43.73%** vs paper 745/1,706 = 43.67% (44% rounded).
 - Beam sweep: **30% / 41% / 42% / 44%** for beam 1/5/10/50.
 - `python eval/verify_results.py --out docs/results/VERIFICATION.md` → **45/45 checks PASS**.
-- Case study CWE-787/CWE-416 + slide 15 phút (20 slide, gồm method 3A–3D) đã có; video demo backup `docs/demo/demo.mp4`.
+- Case study CWE-787/CWE-416 + slide 15 phút (21 slide, gồm method 3A–3D và error analysis 11C) đã có; video demo backup `docs/demo/demo.mp4`.
 - **Training:** M1 fine-tuned 30 epochs on T4 x2, 9.46 h, best val loss 0.1617; full beam-50 **867/1,706 = 50.82%** (top-1 41.91%). Exact-dedup 235/909 = **25.85%**; 72.9% of hits are leaked test pairs. Higher than paper due leakage/overfit, not a cleaner repair result.
 - **RQ4:** M3 29.66%, M7 35.11%, M10 34.76% (paper 30/35/1; M10 discrepancy documented in `docs/RESULTS.md`).
 - **Remaining:** dry-run 15 phút (human rehearsal).
@@ -115,6 +115,7 @@ pwn-proj/
 │   ├── merge_results.py       # gộp shard + align với paper
 │   ├── verify_results.py      # 45 invariant checks
 │   ├── length_analysis.py     # %PP theo độ dài hàm / bản vá
+│   ├── error_analysis.py      # đặc trưng lỗi + 30 mẫu sai gán nhãn
 │   └── case_study.py          # PA-1 CWE-787/CWE-416
 ├── kaggle/
 │   ├── vulrepair_eval.py      # kernel beam sweep trên T4 x2

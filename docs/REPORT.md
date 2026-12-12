@@ -124,6 +124,7 @@ Năm hàm toy tự viết (3 × CWE-787, 2 × CWE-416), beam 50 trên T4: **0/5 
 - **Exact match ≠ bản vá an toàn:** không compile, không test; case study cho thấy metric vừa phạt bản vá đúng vừa không phát hiện bản vá sai.
 - **Cửa sổ 512 token:** 45% hàm test bị cắt và chỉ đạt 29,2%.
 - **Thực dụng:** top-1 chỉ 30%; beam 50 buộc analyst duyệt 50 ứng viên.
+- **Vì sao sai (self-run, `eval/error_analysis.py`):** bản vá ≥2 đoạn chỉ đạt 33,2% (1 đoạn: 58,0%); 261 hàm có chỗ lỗi nằm sau token 510 chỉ đạt 18,8%. Trong 30 mẫu sai đọc tay: 7 thiếu một phần bản vá nhiều đoạn, 6 cần identifier mới, 6 đúng vị trí nhưng sai cách sửa, 5 chỗ lỗi bị cắt, 4 thực ra gần đúng (exact match đánh giá thấp).
 - **Tái lập khi train lại:** kết quả train nhạy split/seed (Issue #4 của repo: 29,5%; nhóm: 50,82% do leakage); checkpoint M10 không khớp số 1% của paper.
 
 ## 8. Kết luận

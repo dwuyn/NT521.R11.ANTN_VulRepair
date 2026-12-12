@@ -90,7 +90,7 @@ Quy tắc: **A luôn được làm trước và giữ làm kết quả tối thi
 - [x] Giải thích được **lệch Z**: mọi con số lệch đều có lời giải (hardware FP32 row 288, dataset duplication, split HF vs repo, 9 target whitespace — 8 tính đúng).
 - [ ] Biện luận ưu/nhược theo A7 có trong slide + trả lời được ≥10/15 câu A10 khi thử nội bộ: ưu/nhược đã có trong `docs/SLIDES.md` (slide 11, 11A, 11B), `docs/REPORT.md` §7 và `docs/results/case_study.md`; **còn dry-run Q&A nội bộ**.
 
-> **Trạng thái 2026-12-10:** M2–M5 xong; train lại M1 (30 epoch) + RQ4 M3/M7/M10 xong; slide 15 phút (20 slide + `docs/SLIDES.pdf`), báo cáo viết `docs/REPORT.pdf`, video demo backup `docs/demo/demo.mp4`; `verify_results.py` 45/45, `verify_ablation.py` 18/18 PASS; còn M6 phần dry-run 15 phút (nhóm tự tập, bấm giờ).
+> **Trạng thái 2026-12-10:** M2–M5 xong; train lại M1 (30 epoch) + RQ4 M3/M7/M10 xong; slide 15 phút (21 slide + `docs/SLIDES.pdf`), báo cáo viết `docs/REPORT.pdf`, video demo backup `docs/demo/demo.mp4`; `verify_results.py` 45/45, `verify_ablation.py` 18/18 PASS; còn M6 phần dry-run 15 phút (nhóm tự tập, bấm giờ).
 
 ## 9. Phụ thuộc chéo giữa các hạng mục
 

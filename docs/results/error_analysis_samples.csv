@@ -1,0 +1,31 @@
+row,cwe_id,cve_id,leaked_exact,func_bpe,bug_pos,bug_truncated,n_hunks,target_bpe,n_new_tokens,new_tokens,cwe_train_n,char_similarity,label,note
+44,CWE-200,CVE-2018-18839,True,1964,1001,True,1,70,1,fix_google_param,286,0.044,truncated,lỗi ở token 1001/1964; top-1 lặp khối buffer_strcat
+101,CWE-264,CVE-2015-1342,True,735,370,False,1,35,1,caller_may_see_dir,294,0.231,new_tokens,bản vá gọi hàm mới caller_may_see_dir; top-1 xáo lại điều kiện cũ
+136,CWE-189,CVE-2011-4131,False,395,29,False,8,209,9,"""NFS:<S2SV_blank>acl<S2SV_blank>reply:<S2SV_blank>attrlen<S2SV_blank>%u<S2SV_blank>><S2SV_blank>recvd<S2SV_blank>%u\\n"" 2 NFS4_ACL_LEN_REQUEST acl_data_offset acl_flags be32_to_cpup bm_p nfs_getaclres res",171,0.303,multi_hunk_partial,"8 đoạn, đổi tham số sang struct nfs_getaclres mới"
+190,CWE-189,CVE-2014-3587,True,2207,788,True,1,9,0,,171,0.299,near_miss,"lỗi ở token 788 (bị cắt) nhưng top-1 thêm check q < p tương đương ngữ nghĩa — cặp leaked, dấu hiệu nhớ train"
+195,CWE-200,CVE-2015-5302,True,196,162,False,1,15,0,,286,0.411,wrong_strategy,bản vá xoá lời gọi reload; top-1 bọc lời gọi trong if với tham số sai
+231,CWE-284,CVE-2014-9422,True,674,467,False,2,66,1,data_eq_string,118,0.555,new_tokens,cần data_eq_string; top-1 giữ strncmp
+240,CWE-20,CVE-2020-12279,False,64,21,False,2,78,1,"""git~1/foobar""",519,0.827,new_tokens,"bỏ #ifdef đúng nhưng thiếu dòng test mới với ""git~1/foobar"""
+250,CWE-404,CVE-2017-7472,True,367,179,False,1,13,0,,34,0.145,wrong_location,bản vá rút gọn if (ret<0); top-1 viết lại cả switch ở chỗ khác
+281,CWE-399,CVE-2011-1575,False,5014,1041,True,1,11,1,flush_cmd,236,0.017,truncated,lỗi ở token 1041/5014; top-1 sửa chỗ khác rồi lặp <S2SV_EndBug>
+337,CWE-119,CVE-2016-1621,False,63,25,False,2,26,1,td,1611,0.689,new_tokens,đoạn 2 cần trường mới cpi->td.mb
+404,CWE-59,CVE-2015-1335,True,1718,149,False,3,115,2,"""%r/proc/tty"" safe_mount",72,0.304,new_tokens,"cần đường dẫn ""%r/proc/tty"" và hàm safe_mount"
+419,CWE-399,CVE-2015-1792,True,360,42,False,2,182,1,cms_get_text_bio,236,0.79,multi_hunk_partial,sinh đúng cms_get_text_bio nhưng giữ khối if/else cũ
+457,CWE-119,CVE-2016-1621,False,426,30,False,6,517,20,CONFIG_VP9_HIGHBITDEPTH VP9_ENC_BORDER_IN_PIXELS assert height larger_dimensions memset new_dimensions new_img subsampling_x subsampling_y use_highbitdepth uv_crop_height uv_crop_width uv_height uv_width vpx_alloc_frame_buffer vpx_free_frame_buffer width y_crop_height y_crop_width,1611,0.082,multi_hunk_partial,"6 đoạn, bản vá 517 BPE > giới hạn decoder 256"
+532,CWE-119,CVE-2016-5873,True,502,147,False,3,36,1,softfail,1611,0.791,near_miss,khác duy nhất tên nhãn goto (parse_scheme_end vs softfail) — tương đương ngữ nghĩa
+613,CWE-476,CVE-2021-30219,False,272,102,False,1,12,0,,289,0.255,wrong_strategy,"đúng vị trí, thêm check rspfile thay vì if (!val) continue"
+728,CWE-125,CVE-2015-8958,True,3903,161,False,9,598,0,,687,0.137,multi_hunk_partial,"9 đoạn, 598 BPE; chỉ đoạn đầu đúng"
+1025,CWE-20,CVE-2016-5355,True,1072,89,False,3,124,2,"""LEN=%9d"" ""toshiba:<S2SV_blank>packet<S2SV_blank>header<S2SV_blank>has<S2SV_blank>a<S2SV_blank>negative<S2SV_blank>packet<S2SV_blank>length""",519,0.993,near_miss,gần như trùng; lệch %9u vs %9d và cách khai báo — không tương đương hoàn toàn
+1056,CWE-200,CVE-2017-0555,False,1439,800,True,1,11,0,,286,0.103,truncated,lỗi ở token 800; top-1 sinh điều kiện lặp vô nghĩa
+1096,CWE-119,CVE-2018-20762,True,12327,5529,True,6,241,3,"""Input<S2SV_blank>url<S2SV_blank>%s<S2SV_blank>is<S2SV_blank>too<S2SV_blank>long,<S2SV_blank>truncating<S2SV_blank>to<S2SV_blank>%d<S2SV_blank>chars.\\n"" strlen strncpy",1611,0.4,truncated,lỗi ở token 5529/12327; top-1 vẫn đoán ý strlen/strncpy (leaked) nhưng lặp
+1097,CWE-125,CVE-2019-19275,False,174,27,False,1,10,0,,687,0.252,wrong_strategy,"bản vá chỉ xoá _Py_IDENTIFIER; top-1 viết lại thân hàm, thêm Py_DECREF sai"
+1105,CWE-476,CVE-2011-3637,False,80,48,False,1,16,1,IS_ERR,289,0.611,degenerate,top-1 không thêm gì (bản vá rỗng); cần guard !IS_ERR(vma)
+1141,CWE-20,CVE-2021-26788,False,410,173,False,1,14,1,interface,519,0.889,near_miss,cùng câu lệnh chèn ở cùng vị trí; chỉ khác token ngữ cảnh ở ranh giới đoạn
+1203,CWE-78,CVE-2019-16718,True,2660,2193,True,2,59,2,"""\\""k<S2SV_blank>bin/pe/%s/%d=%s.%s\\""\\n"" ""\\""k<S2SV_blank>bin/pe/%s/%d=%s\\""\\n""",25,0.236,truncated,lỗi ở token 2193; top-1 sinh khối printf không liên quan
+1223,CWE-189,CVE-2014-2669,False,336,55,False,3,40,1,TXID_SNAPSHOT_MAX_NXIP,171,0.31,new_tokens,cần hằng TXID_SNAPSHOT_MAX_NXIP; top-1 tự chế check độ dài khác
+1246,CWE-918,CVE-2017-7272,True,313,65,False,9,188,3,10 e strtol,2,0.529,multi_hunk_partial,"9 đoạn, vài đoạn đầu đúng, thiếu strtol; CWE-918 chỉ 2 mẫu train"
+1439,CWE-362,CVE-2015-5232,True,561,19,False,7,209,6,c_path cleanup fe_hdl pm_hdl sm_hdl unlink,236,0.58,multi_hunk_partial,"5 đoạn goto cleanup đúng, thiếu khối cleanup/unlink cuối"
+1442,CWE-287,CVE-2014-4668,False,558,122,False,1,24,0,,17,0.756,wrong_strategy,"đúng vị trí, thêm điều kiện cspn trên user thay vì kiểm tra passwd rỗng"
+1572,CWE-119,CVE-2016-1621,False,2028,90,False,25,1455,44,4096 5 8 CONFIG_SPATIAL_SVC LAYER_CONTEXT VPX_CODEC_ABI_VERSION VPX_CODEC_MEM_ERROR VPX_CODEC_SPATIAL_SVC_LAYER_PSNR VPX_CODEC_SPATIAL_SVC_LAYER_SIZES VPX_ENCODER_ABI_VERSION data_sz endif free g_h g_w get_frame_pkt_flags get_image_bps is_one_pass_cbr_svc layer_context layer_psnr layer_size layer_sizes lc malloc multi_arf_allowed next_frame_flags number_spatial_layers number_temporal_layers output_cx_pkt output_cx_pkt_cb pkt_psnr pkt_sizes psnr_pkt sl spatial_layer_id svc ticks_to_timebase_units timebase timebase_units_to_ticks use_svc user_priv vp9_apply_encoding_flags vp9_zero vpx_rational_t,1611,0.03,multi_hunk_partial,"25 đoạn, 1.455 BPE ≫ giới hạn decoder 256"
+1605,CWE-000,CVE-2017-0393,False,156,75,False,1,21,0,,453,0.418,wrong_strategy,bản vá xoá lời gọi dealloc; top-1 đổi tên hàm không tồn tại
+1646,CWE-125,CVE-2020-15889,False,271,48,False,1,11,0,,687,0.109,wrong_strategy,chỉ cần đổi một đối số thành g->allgc; top-1 viết lại và lặp

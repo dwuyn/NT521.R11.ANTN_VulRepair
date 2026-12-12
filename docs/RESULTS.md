@@ -104,6 +104,35 @@
 - **767/1.706 hàm (45%) dài hơn cửa sổ encoder 512 token** và bị cắt: %PP **29,2%** so với **55,6%** ở hàm vừa cửa sổ.
 - Cùng xu hướng với paper (hàng repair 0–10 token: 77/64/75/76/67/**32%**); paper chỉ báo cáo từng ô function × repair nên không so từng số.
 
+### 4.4. Error analysis — vì sao 960 dòng sai (self-run)
+
+`.eval/venv39/bin/python eval/error_analysis.py` → [`results/error_analysis.md`](results/error_analysis.md) (bảng tổng), [`results/error_analysis_review.md`](results/error_analysis_review.md) (30 mẫu đặt cạnh nhau), nhãn trong `eval/error_analysis_labels.json`. Với dòng sai, upstream chỉ lưu ứng viên top-1.
+
+**Đặc trưng tự động trên cả 1.706 dòng:**
+
+| Nhóm | n | %PP | so với nhóm còn lại |
+|---|---:|---:|---:|
+| Bản vá ≥2 đoạn sửa | 984 | **33,2%** | 58,0% (1 đoạn) |
+| `<S2SV_StartBug>` nằm sau token 510 (model không thấy chỗ lỗi) | 261 | **18,8%** | 48,2% |
+| CWE có <20 mẫu train | 78 | 28,2% | 44,5% |
+| Bản vá có identifier/hằng số không có trong input | 1.175 | 41,5% | 48,6% |
+
+**Gán nhãn 30 mẫu sai** (ngẫu nhiên phân tầng 15 leaked + 15 clean, seed 57; nhãn do trợ lý AI gán khi đọc code, cần nhóm kiểm tra lại):
+
+| Nhãn chính | leaked | clean | tổng |
+|---|---:|---:|---:|
+| Bản vá nhiều đoạn, top-1 đúng một phần | 4 | 3 | 7 |
+| Cần identifier/hằng số mới | 3 | 3 | 6 |
+| Đúng vị trí, sai cách sửa | 1 | 5 | 6 |
+| Chỗ lỗi bị cắt (sau token 510) | 3 | 2 | 5 |
+| Gần đúng (tương đương ngữ nghĩa / lệch 1–2 token) | 3 | 1 | 4 |
+| Sửa sai vị trí | 1 | 0 | 1 |
+| Output suy biến (rỗng) | 0 | 1 | 1 |
+
+- **4/30 "sai" thực ra gần đúng**: row 532 chỉ khác tên nhãn `goto`, row 1141 cùng câu lệnh chèn ở cùng chỗ nhưng lệch token ngữ cảnh → exact match đánh giá thấp model ở một phần ca sai.
+- Lỗi trên cặp **clean** nghiêng về "sai cách sửa" (5/6), còn 3/4 ca gần đúng là cặp **leaked** — row 190 có chỗ lỗi bị cắt mà vẫn sinh check tương đương, dấu hiệu nhớ dữ liệu train.
+- Bản vá lớn (row 457: 517 BPE, row 1572: 1.455 BPE) vượt giới hạn decoder 256 token, không thể sinh đủ.
+
 ## 5. Artifacts xuất ra trong repo
 
 - [`docs/results/results_beam50.md`](results/results_beam50.md), [`docs/results/results_beam10.md`](results/results_beam10.md), [`docs/results/results_beam5.md`](results/results_beam5.md), [`docs/results/results_beam1.md`](results/results_beam1.md) — báo cáo tóm tắt từng cấu hình beam.
